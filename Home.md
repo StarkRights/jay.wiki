@@ -16,7 +16,7 @@ That said, being perfectly universal is impossible. Here's a short list of thing
   * Ideally, the guide should be somewhat helpful in clarifying components that are based on or directly related to the underlying display protocol. That said, you're at an advantage if you've spent time tinkering with the likes of xrandr, configuring your own x-sessions, or other low-level graphical configuration. You shouldn't have too rough of a time if you haven't and are willing to learn, and also probably search around and learn a bit on your own (the arch wiki is a lovely place!).
 
 ## Docs
-
+If this is your first time configuring jay, go read the example config walkthrough first. It lays out the structure and important components of the lib.rs file, as well as some basic configuration concepts (e.g. binding keys to actions). Afterward, see the example configuration walkthrough for walkthroughs of some more advanced features. 
 ### Current/available docs:
 (Nothing. Sad, I know)
 

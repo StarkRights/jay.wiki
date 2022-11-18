@@ -1,92 +1,18 @@
-This is an annotated walkthrough of the default config library, provided in `/default-config/src/lib.rs`.
-<br><br>
-in this config file. 
-# Rust concept primer
-
-If you're familiar with rust, skip the following section. Otherwise, the following are some brief descriptions of common rust syntax you'll see
-<br><br>
-The following are some quick definitions for rust syntax that is likely to be new to non-rustaceans. Features unique to rust that are likely to result in confusion are also highlighted. 
-
-### [Imports](https://doc.rust-lang.org/reference/items/use-declarations.html) (`use`)
-<details><summary></summary>
-Dead simple. The `use` keyword defines a short-name for a module from another package, or 'crate' in rust. Crate exports are accessed with the scope resolution operator (`::`)
-
-See the walkthrough's `use {}` statement for reference
-</details>
-
-### [Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html")
-<details><summary></summary>
-Functions are functions ¯\_(ツ)_/¯ 
-Defined as `fn functionName(paramName: paramType){body}`. There is no `return` keyword- the final statement of the function is its return value. 
-</details>
-
-### [Closures](https://doc.rust-lang.org/book/ch13-01-closures.html) (`||`, `move ||`)
-<details><summary></summary>
-Closures are (essentially) lambda functions; They are nameless, anonymous functions that can be assigned to variables or passed to a function as a parameter.
-
-
-The following example from the <a href="https://doc.rust-lang.org/book/ch13-01-closures.html">rust docs</a> show a few different forms of closure syntax, compared with function syntax. (**<u>NOTE:</u>** closures are NOT equivalent to functions. Functions can **NOT** be passed or assigned to variables.)
-
-```rust
-fn  add_one_v1   (x: u32) -> u32 { x + 1 }
-let add_one_v2 = |x: u32| -> u32 { x + 1 };
-let add_one_v3 = |x|             { x + 1 };
-let add_one_v4 = |x|               x + 1  ;
-```
-
-**IMPORTANT:** In many closure definitions, the syntax `move |x| {x + 1}` is used. This is explicitly related to rust's ownership system. Essentially what it means is this:
-* Closures inherently 'capture', or are able to use, the data/variables within their surrounding scope (that is opposed to functions, which only have access to the data defined within their scope and their parameters). That is, a lambda definition can use a variable that was defined a couple of lines above it, whereas a function cannot. 
-* By default in rust, closures get a *reference* to said data. 
-* With the `move ||` syntax, the closure actually receives the *value* to the data it captures. Because of the way rust's ownership system works, this means that any use of that data *after* the closure has been defined is <u>invalid</u>, and will throw a compiler error. (This is intentional, and really a cool feature.)
-
-Explaining why this behavior is so is outside the scope of this guide. A couple of code examples are provided for clarity below. 
-<details>
-<summary>Examples</summary>
-For example:
-```rust
-let data = vec![1, 2, 3];
-let closure_fxn = || println!("closure printing: {data:?}");
-
-closure_fxn();
-
-println!("printing: {data:?}");
-```
-closure_fxn is defined as a function that takes no parameters, which will print the vector in the format "[1, 2, 3]" when called. As it stands, this program will run fine. 
-
-However, with this syntax
-```rust
-let data = vec![1, 2, 3];
-let closure_fxn = move || println!("closure printing: {data:?}");
-
-closure_fxn();
-
-println!("printing: {data:?}");
-```
-Will throw a compiler error, because the variable data was used after being given to the closure. 
-
-If there is no further use of the variable, the code compiles fine. E.g:
-```rust
-let data = vec![1, 2, 3];
-let closure_fxn = move || println!("closure printing: {data:?}");
-
-closure_fxn();
-```
-</details> <!-- Closure Example close-->
-</details> <!-- Closure Section close-->
-
-
 # Walkthrough
+This is an annotated walkthrough of the default config library, provided in `/default-config/src/lib.rs`. If you haven't looked through the config library itself yet, below are a couple of notes on important sections of the file. If you're unfamiliar with rust, it's recommended to go read the rust primer here on the wiki, or have it open in another tab as you read through.
+
+Details regarding creating a config file from scratch are listed elsewhere on the wiki as well, though you can probably ascertain what's required from this file alone. 
 <details> 
 <summary><h2>Entrypoint</h2></summary>
 The most important part of the config file is the `jay_config::config` import. It's a macro that takes a closure as a parameter.
 
-Thus, if you want to walk through the configuration file yourself, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of other previously defined functions.
+Thus, if you want to walk through the configuration file yourself, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of other previously defined functions. You can then trace through the function calls to see what's being done from there. 
 </details>
 <details> 
 <summary><h2>The jay-config library<h2></summary>
 The jay-config library itself provides all of the functions and hooks for interacting with all components of jay- windows, displays, sizing- you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
 
-The following are a few select functions essential to configuring jay. 
+The following are a few select functions essential to configuring jay that you'll see frequently in this particular config. 
 * Fxn: `Seat#bind(key_sym , action)`
   * Parameters:
     * `key_sym:` 

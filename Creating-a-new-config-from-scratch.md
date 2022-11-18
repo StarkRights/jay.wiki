@@ -47,7 +47,7 @@ custom_config/
 # Components of the config file (`lib.rs`)
 
 The following components are ***necessary*** for any config file implementation. 
-## The `jay_config::config!()` macro. 
+## The `jay_config::config` macro. 
 The most essential part of the config file, the part that actually 'does' the configuring and interaction with jay, is the `config!()` macro. 
 
 You must import and use this macro, or nothing else you write in this file will matter. 
@@ -65,7 +65,7 @@ Yay! You've done it! The only *completely* necessary thing for your config file 
 
 Now, this config file won't *do* anything, but it's a config file! Alright, alright- done being facetious. Let's get to some actual configuration. 
 
-## "Main" function
+## The 'main' function
 The intention of the config macro is that you will define a function, wherein you will call various functions from the `jay_config` library to configure jay. 
 
 E.g:

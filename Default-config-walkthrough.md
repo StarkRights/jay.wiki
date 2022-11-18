@@ -87,7 +87,7 @@ Thus, if you want to walk through the configuration file yourself, you may want 
 The jay-config library itself provides all of the functions and hooks for interacting with all components of jay- windows, displays, sizing- you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
 
 The following are a few select functions essential to configuring jay. 
-* `Seat#bind(key_sym , action)`
+* Fxn: `Seat#bind(key_sym , action)`
   * Parameters:
     * `key_sym:` 
       * Type: `keyboard::syms::KeySym`
@@ -95,6 +95,15 @@ The following are a few select functions essential to configuring jay.
     * `action`
       * Type: `Closure`
       * A closure that executes whatever action you want. This could be a seat action (changing focus, splitting, spawning a new process), or could modify an arbitrary internal state.
+* Struct: `Command`
+  * `Command::new(command: &str)`
+    * Returns a struct representing a command-line command (the provided string) to execute. (A 'constructor' of sorts)
+  * `Command#arg(arg: &str)`
+    * Appends the specified argument to the command
+  * `Command#env(key: &str, val: &str)`
+    * Sets the given environment variable (key=val) for the specified command only
+  * `Command#spawn()`
+    * Executes the command
 </details>
 
 Below is an annotated version of the `lib.rs` file included in the `src/default-config` crate. 
@@ -133,20 +142,51 @@ use {
 // A constant 
 const MOD: Modifiers = ALT;
 
+/**
+ * configure_seat(s: Seat)
+ *
+ * A utility function for applying a custom set of keybinds to a given seat.
+ * 
+ * Sets up the following binds: (alt = a, shift = s, ctrl = c, super = *)
+ *   - A    + {h,j,k,l} => change seat's focused window {Left, Down, Up, Right}
+ *   - AS   + {h,j,k,l} => move focused window {Left, Down, Up, Right}
+ *
+ *   - A    + {d,v}     => create a {horizontal, vertical} split
+ *   - A    + {t}       => toggle the split axis of the current container (of the focused window)
+ *   - A    + {m}       => toggle mono-mode for focused window
+ *   - A    + {u}       => toggle fullscreen mode for focused window
+ *
+ *   - AS   + {f}       => focus parent node of focused window
+ *   - AS   + {c}       => close the current window
+ *   - AS   + {f}       => toggle current window floating 
+ *
+ *   - *                => start a new alacritty shell
+ *   - A    + {p}       => start a new bemenu instance
+ *   - A    + {q}       => quit jay
+ *   - AS   + {r}       => reload jay
+ * 
+ *   - CA   + {fn1-12}  => switch to specified VT
+ *   - A    + {fn1-12}  => show & switch kb focus to specified workspace
+ *   - AS   + {fn1-12}  => move currently focused window into specified workspace
+ */  
 fn configure_seat(s: Seat) {
+    // focus-change bindings
     s.bind(MOD | SYM_h, move || s.focus(Left));
     s.bind(MOD | SYM_j, move || s.focus(Down));
     s.bind(MOD | SYM_k, move || s.focus(Up));
     s.bind(MOD | SYM_l, move || s.focus(Right));
-
+    
+    //focused-window move bindings
     s.bind(MOD | SHIFT | SYM_h, move || s.move_(Left));
     s.bind(MOD | SHIFT | SYM_j, move || s.move_(Down));
     s.bind(MOD | SHIFT | SYM_k, move || s.move_(Up));
     s.bind(MOD | SHIFT | SYM_l, move || s.move_(Right));
 
+    //split bindings
     s.bind(MOD | SYM_d, move || s.create_split(Horizontal));
     s.bind(MOD | SYM_v, move || s.create_split(Vertical));
 
+    //
     s.bind(MOD | SYM_t, move || s.toggle_split());
     s.bind(MOD | SYM_m, move || s.toggle_mono());
     s.bind(MOD | SYM_u, move || s.toggle_fullscreen());
@@ -165,6 +205,8 @@ fn configure_seat(s: Seat) {
 
     s.bind(MOD | SHIFT | SYM_r, reload);
 
+
+    //Virtual terminal / workspace swap bindings
     let fnkeys = [
         SYM_F1, SYM_F2, SYM_F3, SYM_F4, SYM_F5, SYM_F6, SYM_F7, SYM_F8, SYM_F9, SYM_F10, SYM_F11,
         SYM_F12,
@@ -178,6 +220,11 @@ fn configure_seat(s: Seat) {
     }
 }
 
+/**
+ *  setup_status()
+ *
+ *  
+ */
 fn setup_status() {
     let time_format: Vec<_> = StrftimeItems::new("%Y-%m-%d %H:%M:%S").collect();
     let update_status = move || {

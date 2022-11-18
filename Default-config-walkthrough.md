@@ -1,26 +1,31 @@
 This is an annotated walkthrough of the default config library, provided in `/default-config/src/lib.rs`.
 <br><br>
-If you're familiar with rust, skip the following section. Otherwise, the following are some brief descriptions of common rust syntax you'll see in this config file. 
-<details>
-<summary><h1>Rust concept primer</h1></summary>
-This primer aims to clarify syntax will seem weird at first glance if you've yet to learn rust. It does *not* aim to explain all of the nuance and behavior of each piece of syntax- just to provide a baseline reference for people coming from other languages. Links to relevant rust docs are embedded in the section-headers for those interested.
-<br><br>
-To that end, it should be noted that rust is a very unique programming language, with a unique concept of memory management called ownership. Some of these concepts directly relate/interact with this system, but they're not *essential* to understanding how to write configuration code. 
-<br><br>
-If you've got a solid grasp of programming, I highly recommend reading through the rust docs on <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">ownership</a>, and additionally chapter 13 on closures. They'll clear up almost all questions you could have about rust. 
+in this config file. 
+# Rust concept primer
 
-## [Imports](https://doc.rust-lang.org/reference/items/use-declarations.html)
+If you're familiar with rust, skip the following section. Otherwise, the following are some brief descriptions of common rust syntax you'll see
+<br><br>
+The following are some quick definitions for rust syntax that is likely to be new to non-rustaceans. Features unique to rust that are likely to result in confusion are also highlighted. 
+
+### [Imports](https://doc.rust-lang.org/reference/items/use-declarations.html) (`use`)
+<details><summary></summary>
 Dead simple. The `use` keyword defines a short-name for a module from another package, or 'crate' in rust. Crate exports are accessed with the scope resolution operator (`::`)
 
 See the walkthrough's `use {}` statement for reference
+</details>
 
-## [Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html)
-You already know these! Defined as `fn functionName(varName: Type){body}`. There is no `return` keyword- the final statement of the function is its return value. 
+### [Functions](https://doc.rust-lang.org/book/ch03-03-how-functions-work.html")
+<details><summary></summary>
+Functions are functions ¯\_(ツ)_/¯ 
+Defined as `fn functionName(paramName: paramType){body}`. There is no `return` keyword- the final statement of the function is its return value. 
+</details>
 
-## [Closures](https://doc.rust-lang.org/book/ch13-01-closures.html)
-Without talking too much about rusts ownership concept, closures are lambda functions- nameless, anonymous functions which can be assigned to variables or passed as parameters to a function.
+### [Closures](https://doc.rust-lang.org/book/ch13-01-closures.html) (`||`, `move ||`)
+<details><summary></summary>
+Closures are (essentially) lambda functions; They are nameless, anonymous functions that can be assigned to variables or passed to a function as a parameter.
 
-The following example from the rust docs show some more/less equivalent declarations. (**<u>NOTE:</u>** closures are NOT equivalent to functions. Functions can **NOT** be passed or assigned to variables. This just aims to show the similarity in syntax between a closure and a function)
+
+The following example from the <a href="https://doc.rust-lang.org/book/ch13-01-closures.html">rust docs</a> show a few different forms of closure syntax, compared with function syntax. (**<u>NOTE:</u>** closures are NOT equivalent to functions. Functions can **NOT** be passed or assigned to variables.)
 
 ```rust
 fn  add_one_v1   (x: u32) -> u32 { x + 1 }
@@ -30,13 +35,11 @@ let add_one_v4 = |x|               x + 1  ;
 ```
 
 **IMPORTANT:** In many closure definitions, the syntax `move |x| {x + 1}` is used. This is explicitly related to rust's ownership system. Essentially what it means is this:
-* Closures inherently 'capture', or are able to use, the data/variables within their surrounding scope (that is opposed to functions, which only have access to the data defined within their scope and their parameters). Think, a lambda definition can use a variable that was defined a couple of lines above it. 
-* By default, closures get a *reference* to said data. 
+* Closures inherently 'capture', or are able to use, the data/variables within their surrounding scope (that is opposed to functions, which only have access to the data defined within their scope and their parameters). That is, a lambda definition can use a variable that was defined a couple of lines above it, whereas a function cannot. 
+* By default in rust, closures get a *reference* to said data. 
 * With the `move ||` syntax, the closure actually receives the *value* to the data it captures. Because of the way rust's ownership system works, this means that any use of that data *after* the closure has been defined is <u>invalid</u>, and will throw a compiler error. (This is intentional, and really a cool feature.)
 
 Explaining why this behavior is so is outside the scope of this guide. A couple of code examples are provided for clarity below. 
-
-
 <details>
 <summary>Examples</summary>
 For example:
@@ -68,27 +71,41 @@ let closure_fxn = move || println!("closure printing: {data:?}");
 
 closure_fxn();
 ```
+</details> <!-- Closure Example close-->
+</details> <!-- Closure Section close-->
+
+
+# Walkthrough
+<details> 
+<summary><h2>Entrypoint</h2></summary>
+The most important part of the config file is the `jay_config::config` import. It's a macro that takes a closure as a parameter.
+
+Thus, if you want to walk through the configuration file yourself, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of other previously defined functions.
+</details>
+<details> 
+<summary><h2>The jay-config library<h2></summary>
+The jay-config library itself provides all of the functions and hooks for interacting with all components of jay- windows, displays, sizing- you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
+
+The following are a few select functions essential to configuring jay. 
+* `Seat#bind(key_sym , action)`
+  * Parameters:
+    * `key_sym:` 
+      * Type: `keyboard::syms::KeySym`
+      * The combination of keys you want to bind the action to. Multi-key combinations should be passed as such: `MOD | SYM`
+    * `action`
+      * Type: `Closure`
+      * A closure that executes whatever action you want. This could be a seat action (changing focus, splitting, spawning a new process), or could modify an arbitrary internal state.
 </details>
 
-
-
-###
-</details> 
-
-# Walkthrough 
-### Entrypoint
-The most important part of the config file is the `jay_config::config` import. At the bottom of the file, `jay_config::config` is executed as `config!()`, and is passed the `configure()` function as a parameter. That `config!()` call is what actually 'implements' or 'initializes' your configuration. 
-
-If you haven't noticed by now, the configuration file is more/less a small rust program of its own. In a sense, for this file at least, the `configure()` function is like the main function of your program. In an abstract, metaphorical way, jay is like a computer or operating system, and calling `config!(configure)` is like having jay execute the main function of your program. 
-
-Thus, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of other previously defined functions, but it's the entry-point to the configuration file. 
-
-### The jay-config library
-The jay-config library itself provides all of the functions and hooks for interacting with all components of jay- windows, displays, sizing- you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
+Below is an annotated version of the `lib.rs` file included in the `src/default-config` crate. 
+<details open>
+<summary><h2>Annotated config file</h2></summary>
 
 ```rust
 use {
     chrono::{format::StrftimeItems, Local},
+
+    // These are the various functions this config uses to interface with jay.
     jay_config::{
         config,
         exec::Command,
@@ -113,6 +130,7 @@ use {
     std::time::Duration,
 };
 
+// A constant 
 const MOD: Modifiers = ALT;
 
 fn configure_seat(s: Seat) {
@@ -194,3 +212,4 @@ pub fn configure() {
 
 config!(configure);
 ```
+</details>

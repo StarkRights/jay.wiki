@@ -4,9 +4,10 @@ This is an annotated walkthrough of the default config library, provided in `/de
 Details regarding creating a config file from scratch are listed elsewhere on the wiki as well, though you can probably ascertain what's required from this file alone. 
 <details> 
 <summary><h2>Entrypoint</h2></summary>
-The most important part of the config file is the `jay_config::config` import. It's a macro that takes a closure as a parameter.
 
-Thus, if you want to walk through the configuration file yourself, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of other previously defined functions. You can then trace through the function calls to see what's being done from there. 
+The most important part of the config file is the `jay_config::config` import. It's a macro that takes a function as a parameter- in this particular config, it's given the `configure()` function.
+
+Thus, if you want to walk through the configuration file yourself, you may want to look at the `configure()` function first. It's necessarily defined last, so that it can make use of some utility functions defined earlier in the document. Note that none of the other functions are strictly necessary (all of their code could just be written within the `configure()` function if desired) but they compartmentalize and tidy up the code- it's just good programming practice, like any other program. You can then trace through the function calls to see what's being done from there. 
 </details>
 <details> 
 <summary><h2>The jay-config library<h2></summary>

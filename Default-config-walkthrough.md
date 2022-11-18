@@ -223,40 +223,64 @@ fn configure_seat(s: Seat) {
 /**
  *  setup_status()
  *
- *  
+ *  Initializes a timer with the internal tracker. 
  */
 fn setup_status() {
+    // Setup time formatting
     let time_format: Vec<_> = StrftimeItems::new("%Y-%m-%d %H:%M:%S").collect();
+
+    // Closure to create the status text & set jay's status
     let update_status = move || {
         let status = format!("{}", Local::now().format_with_items(time_format.iter()));
+
+        // <<< This >>> is the jay function.
         set_status(&status);
     };
+
+    // Init the status bar
     update_status();
+
+    // Snag a timer from the internal module w/ ID status_timer, set and have it update the status on a 5 sec duration
     let period = Duration::from_secs(5);
     let timer = get_timer("status_timer");
     timer.repeated(duration_until_wall_clock_is_multiple_of(period), period);
     timer.on_tick(update_status);
 }
 
+
+
+/**
+ * configure()
+ *
+ * Runs all setup tasks for this configuration. 
+ *
+ * - Gets default seat and configures bindings for it. 
+ * - 
+ */
 pub fn configure() {
     // Configure seats and input devices
     let seat = get_seat("default");
     configure_seat(seat);
+
+    // Closure to assign an InputDevice to the default seat
     let handle_input_device = move |device: InputDevice| {
         device.set_seat(seat);
     };
+
+    // Assume all new input devices into the default seat
     input_devices().into_iter().for_each(handle_input_device);
     on_new_input_device(handle_input_device);
 
     // Configure the status message
     setup_status();
 
-    // Start programs
+    // Start notification daemon once graphics are up
     on_graphics_initialized(|| {
         Command::new("mako").spawn();
     });
 }
 
+// Generate config
 config!(configure);
 ```
 </details>

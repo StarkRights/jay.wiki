@@ -32,7 +32,6 @@ The following are a few select functions essential to configuring jay that you'l
     * Executes the command
 </details>
 
-Below is an annotated version of the `lib.rs` file included in the `src/default-config` crate. 
 <details open>
 <summary><h2>Annotated config file</h2></summary>
 

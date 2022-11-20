@@ -1,5 +1,5 @@
 # Walkthrough
-This is an annotated walkthrough of the default config library, provided in `/default-config/src/lib.rs`. If you haven't looked through the config library itself yet, below are a couple of notes on important sections of the file. If you're unfamiliar with rust, it's recommended to go read the rust primer here on the wiki, or have it open in another tab as you read through.
+This is an annotated breakdown of the default config library, provided in `/default-config/src/lib.rs`. If you're unfamiliar with rust, it's recommended to go read the rust primer here on the wiki, or have it open in another tab as you read through.
 
 Details regarding creating a config file from scratch are listed elsewhere on the wiki as well, though you can probably ascertain what's required from this file alone. 
 <details> 

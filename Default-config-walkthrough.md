@@ -11,7 +11,8 @@ Thus, if you want to walk through the configuration file yourself, you may want 
 </details>
 <details> 
 <summary><h2>The jay-config library<h2></summary>
-The jay-config library itself provides all of the functions and hooks for interacting with all components of jay- windows, displays, sizing- you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
+
+The jay-config library itself provides all of the functions and hooks for interacting with jay; windows, displays, sizing, you name it. Some of its modules are imported under the `use { jay_config::{...} }` import. You can view those modules' source code in the `/src/jay-config/src` directory, or view a high-level function reference elsewhere in the wiki (TBD).
 
 The following are a few select functions essential to configuring jay that you'll see frequently in this particular config. 
 * Fxn: `Seat#bind(key_sym , action)`

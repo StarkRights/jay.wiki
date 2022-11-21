@@ -1,26 +1,26 @@
 # Rust concept primer
 
-If you're familiar with rust, skip the following section. Otherwise, the following are some brief descriptions of common rust syntax you'll see
+The following are some brief descriptions of common rust syntax you'll see when configuring jay. 
 <br><br>
-This guide is not intended to teach you rust. Even if the guide wanted to, Rust itself has done an amazing job of documenting its syntax and features, and you should check out [their docs](https://www.rust-lang.org/learn) yourself to learn more. This guide is intended solely to explain select rust syntax in the context of other, more traditional, programming languages' syntax. It also provides a few hints in certain areas to try and help prevent you from making mistakes that are very non-obvious if you don't already know rust. 
+These descriptions will not teach you rust. Even if the wiki wanted to do so, Rust itself has done an amazing job of documenting its syntax and features, and you should check out [their docs](https://www.rust-lang.org/learn) yourself to learn more. This guide is intended solely to explain select rust syntax in the context of other, more traditional, programming languages' syntax. It also provides a few hints in certain areas to try and help prevent you from making mistakes that are very non-obvious if you don't already know rust. 
 
-That said, if you try to start doing some more advanced configuration programming and run into compile error after compile error, you should probably just head to the rust docs and do a bit of reading yourself. If you want recommendations (from someone who was a competent programmer before, but had no experience with rust), read the rust-by-example sections on ownership and closures, and then jump around a bit. Read it all at somepoint, but that will give you a solid grasp of what the hell is really going on with rust. 
+That said, if you try to start doing some more advanced configuration programming and run into compile error after compile error, you should probably just head to the rust docs and do a bit of reading yourself. If you want recommendations (from someone who was a competent programmer before, but had no experience with rust), read the rust-by-example sections on ownership and closures, and then jump around a bit. Read it all at somepoint, but that will give you a solid first look at what is really going on with rust. 
 
 ## Imports (`use`)
-Dead simple. The `use` keyword defines a short-name for a module from another package, or 'crate' in rust. Crate exports are accessed with the scope resolution operator (`::`)
+Dead simple. The `use` keyword defines a short-name for a module from another package, or 'crate' in rust. Crate exports are accessed with the scope resolution operator, `::`. See the config file walk through for an example. 
 
 See the walkthrough's `use {}` statement for reference
 
 ## Functions
 Functions are functions ¯\_(ツ)_/¯. 
 Defined as `fn functionName(paramName: paramType){body}`. There is no `return` keyword- the final statement of the function is its return value. 
-Rust certainly has some other unique behaviors for functions, but they're not absolutely essential to know for basic configuration. 
+Rust certainly has some other unique behaviors for functions, related to the ownership system, but they're not absolutely essential to know for basic configuration. 
 
 ## Closures (`||`, `move ||`)
 Closures are (essentially) lambda functions; They are nameless, anonymous functions that can be assigned to variables or passed to a function as a parameter.
 
 
-The following example from the [rust docs](https://doc.rust-lang.org/book/ch13-01-closures.html) show a few different forms of closure syntax, compared with function syntax. (**<u>NOTE:</u>** closures are NOT equivalent to functions. Functions can **NOT** be passed or assigned to variables.)
+The following example from the [rust docs](https://doc.rust-lang.org/book/ch13-01-closures.html) show a few different forms of closure syntax, compared to the 'equivalent' function syntax.
 
 ```rust
 fn  add_one_v1   (x: u32) -> u32 { x + 1 }
@@ -46,6 +46,9 @@ let closure_fxn = || println!("closure printing: {data:?}");
 closure_fxn();
 
 println!("printing: {data:?}");
+// Output:
+// closure printing: [1, 2, 3]
+// printing: [1, 2, 3]
 ```
 closure_fxn is defined as a function that takes no parameters, which will print the vector in the format "[1, 2, 3]" when called. As it stands, this program will run fine. 
 
@@ -57,14 +60,18 @@ let closure_fxn = move || println!("closure printing: {data:?}");
 closure_fxn();
 
 println!("printing: {data:?}");
+// >>>WILL NOT COMPILE<<<
 ```
-Will throw a compiler error, because the variable data was used after being given to the closure. 
+Will throw a compiler error, because the variable data was used after being given to the closure. In specific, it throws:
+* error[[E0382]](https://doc.rust-lang.org/stable/error-index.html#E0382): borrow of moved value: `data`
 
-If there is no further use of the variable, the code compiles fine. E.g:
+It should be noted, however, that if there is no further use of the variable, the code compiles fine.
 ```rust
 let data = vec![1, 2, 3];
 let closure_fxn = move || println!("closure printing: {data:?}");
 
 closure_fxn();
+// Output:
+// closure printing: [1, 2, 3]
 ```
 </details>
